@@ -97,7 +97,7 @@ zone:
       $TTL 1h ;
       $ORIGIN weebo.fr.
       @       IN      SOA     maxleriche.net. maxleriche\.60.gmail.com. (
-                              2026101007; serial
+                              2026120201; serial
                               7200; refresh
                               3600; retry
                               1209600; expire
@@ -131,6 +131,8 @@ zone:
       notify             3600   AAAA                            2001:41d0:2:2751::1
       kura             3600    A                               94.23.38.81
       kura             3600   AAAA                            2001:41d0:2:2751::1
+      hooked             3600    A                               94.23.38.81
+      hooked             3600   AAAA                            2001:41d0:2:2751::1
       *.game              3600    A                   94.23.38.81
       *.game              3600    AAAA                2001:41d0:2:2751::1
 
