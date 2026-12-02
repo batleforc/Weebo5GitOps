@@ -37,3 +37,4 @@ configMapGenerator:
       - ./terra-map/rift.tf
       - ./terra-map/notify.tf
       - ./terra-map/kura.tf
+      - ./terra-map/hooked.tf
