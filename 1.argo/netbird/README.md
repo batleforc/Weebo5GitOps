@@ -30,13 +30,25 @@ register again. Every CR is `deletionPolicy: Orphan`: deleting one leaves NetBir
    kubectl apply -f 1.argo/netbird/instance.yaml
    kubectl get netbirdinstance weebo5               # Ready
    kubectl apply --server-side -f .tmp/paused.yaml
-   kubectl -n vpn create token weebo-netbird > .tmp/jwt
-   weebo-netbird-importer --dry-run --vault-jwt-file .tmp/jwt
    ```
 
-   Expected: `37 can be adopted, 0 refused`, and `clientSecret` of the identity
-   provider as the only drift. The importer must reach `vault.vault:8200` and
-   `netbird-management.vpn`: run it from the VPN. Then the same without `--dry-run`.
+   The importer ships in the operator's image. Run it in the cluster, as the operator,
+   where Vault and NetBird are reachable:
+
+   ```bash
+   importer() {
+     kubectl -n vpn run netbird-importer --rm -i --restart=Never \
+       --image=ghcr.io/weebo-si-operator/weebo-netbird-operator:v0.3.0 \
+       --overrides='{"spec":{"serviceAccountName":"weebo-netbird"}}' \
+       --command -- /usr/local/bin/weebo-netbird-importer \
+       --vault-jwt-file /var/run/secrets/kubernetes.io/serviceaccount/token "$@"
+   }
+   importer --dry-run
+   importer
+   ```
+
+   The dry run must say `37 can be adopted, 0 refused`, with `clientSecret` of the
+   identity provider as the only drift. Anything else: stop and fix the CR first.
 5. **Check**: the 37 CRs are `Ready`, and nothing was created in NetBird.
 6. **Hand over to Argo CD**: `netbirdOperator.config: true`. Never before step 5: a CR
    without its id makes the operator create a second object.
