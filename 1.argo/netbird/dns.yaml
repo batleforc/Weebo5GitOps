@@ -1,0 +1,25 @@
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdNameserverGroup
+metadata:
+  name: blocky
+  namespace: vpn
+spec:
+  displayName: Blocky DNS
+  description: Blocky DNS
+  nameservers: [{ip: 10.96.0.11}]
+  groups: [{external: weebo_admin}, {external: weebo_user}]
+  primary: true
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdNameserverGroup
+metadata:
+  name: lab-dns
+  namespace: vpn
+spec:
+  displayName: lab-dns
+  description: lab-dns
+  nameservers: [{ip: 10.128.0.10}]
+  groups: [{external: weebo_admin}]
+  primary: true
+  deletionPolicy: Orphan

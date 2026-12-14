@@ -1,0 +1,46 @@
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdSetupKey
+metadata:
+  name: home-assistant
+  namespace: vpn
+spec:
+  displayName: home-assistant setup key
+  type: Reusable
+  ephemeral: false
+  allowExtraDnsLabels: true
+  autoGroups: [{name: home-assistant}]
+  secretTargets:
+    - backend: vault
+      name: vpn
+      path: reserved/vpn-exit-node
+      key: KUBERNETES_SETUP_KEY
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdRoute
+metadata:
+  name: home-assistant
+  namespace: vpn
+spec:
+  networkId: exit-node-ha
+  keepRoute: true
+  network: "0.0.0.0/0"
+  description: Ha Exit Node Route
+  groups: [{external: weebo_admin}]
+  peerGroups: [{name: home-assistant}]
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdPolicy
+metadata:
+  name: home-assistant
+  namespace: vpn
+spec:
+  displayName: Home Assistant
+  rules:
+    - name: home-assistant
+      bidirectional: false
+      protocol: All
+      sources: [{external: weebo_admin}]
+      destinations: [{name: home-assistant}]
+  deletionPolicy: Orphan

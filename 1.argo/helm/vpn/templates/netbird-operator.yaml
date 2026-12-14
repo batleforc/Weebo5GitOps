@@ -1,0 +1,52 @@
+{{- if .Values.netbirdOperator.enabled }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: netbird-operator
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  project: default
+  syncPolicy:
+    automated: {}
+    syncOptions:
+      - ServerSideApply=true
+  source:
+    repoURL: ghcr.io/weebo-si-operator/charts
+    chart: weebo-netbird
+    targetRevision: "{{ .Values.netbirdOperator.version }}"
+    helm:
+      releaseName: weebo-netbird
+      valuesObject:
+        imagePullSecrets:
+          {{- .Values.netbirdOperator.imagePullSecrets | toYaml | nindent 10 }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: vpn
+{{- end }}
+{{- if .Values.netbirdOperator.config }}
+---
+# Only once every object is imported: a CR Argo CD creates before that has no
+# NetBird id, and the operator would create a second object.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: netbird-config
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "4"
+spec:
+  project: default
+  syncPolicy:
+    automated:
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+  source:
+    repoURL: '{{ .Values.repo }}'
+    path: 1.argo/netbird
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: vpn
+{{- end }}

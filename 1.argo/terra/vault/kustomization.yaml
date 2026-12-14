@@ -19,6 +19,7 @@ configMapGenerator:
       - ./terra-map/auth-base.tf
       - ./terra-map/auth-bootstrap.tf
       - ./terra-map/vpn.tf
+      - ./terra-map/netbird-operator.tf
       - ./terra-map/monitoring.tf
       - ./terra-map/harbor.tf
       - ./terra-map/registry.tf

@@ -1,0 +1,130 @@
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdSetupKey
+metadata:
+  name: lab-master
+  namespace: vpn
+spec:
+  displayName: lab-master setup key
+  type: Reusable
+  ephemeral: false
+  allowExtraDnsLabels: true
+  autoGroups: [{name: lab}]
+  secretTargets:
+    - backend: vault
+      name: vpn
+      path: reserved-lab/vpn-exit-node
+      key: KUBERNETES_SETUP_KEY
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdRoute
+metadata:
+  name: lab-dns
+  namespace: vpn
+spec:
+  networkId: lab-network
+  keepRoute: true
+  network: "10.128.0.10/32"
+  description: Lab DNS server
+  groups: [{external: weebo_admin}]
+  peerGroups: [{name: lab}]
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdRoute
+metadata:
+  name: lab-pod-v4
+  namespace: vpn
+spec:
+  networkId: lab-network-pod
+  keepRoute: true
+  network: "10.245.0.0/16"
+  description: Lab pod server
+  groups: [{external: weebo_admin}]
+  peerGroups: [{name: lab}]
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdRoute
+metadata:
+  name: lab-pod-v6
+  namespace: vpn
+spec:
+  networkId: lab-network-pod
+  keepRoute: true
+  network: "fd00:10:245::/56"
+  description: Lab pod server
+  groups: [{external: weebo_admin}]
+  peerGroups: [{name: lab}]
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdRoute
+metadata:
+  name: lab-service-v4
+  namespace: vpn
+spec:
+  networkId: lab-network-svc
+  keepRoute: true
+  network: "10.128.0.0/12"
+  description: Lab service server
+  groups: [{external: weebo_admin}]
+  peerGroups: [{name: lab}]
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdRoute
+metadata:
+  name: lab-service-v6
+  namespace: vpn
+spec:
+  networkId: lab-network-svc
+  keepRoute: true
+  network: "fd00:10:128::/112"
+  description: Lab service server
+  groups: [{external: weebo_admin}]
+  peerGroups: [{name: lab}]
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdRoute
+metadata:
+  name: lab-exit-node-v4
+  namespace: vpn
+spec:
+  networkId: lab-exit-node
+  keepRoute: true
+  network: "0.0.0.0/0"
+  description: Kubernetes Exit Node Route
+  groups: [{external: weebo_admin}]
+  peerGroups: [{name: lab}]
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdRoute
+metadata:
+  name: lab-exit-node-v6
+  namespace: vpn
+spec:
+  networkId: lab-exit-node
+  keepRoute: true
+  network: "::/0"
+  description: Kubernetes Exit Node Route v6
+  groups: [{external: weebo_admin}]
+  peerGroups: [{name: lab}]
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdPolicy
+metadata:
+  name: lab
+  namespace: vpn
+spec:
+  displayName: Lab
+  rules:
+    - name: lab
+      bidirectional: false
+      protocol: All
+      sources: [{external: weebo_admin}]
+      destinations: [{name: lab}]
+  deletionPolicy: Orphan

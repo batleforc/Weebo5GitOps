@@ -1,0 +1,49 @@
+# The token is a PAT of the NetBird service user `weebo-netbird-operator` (role
+# admin), put there by hand once; the operator renews it. No Argo CD tracking on
+# that Secret: the operator refuses to rotate a token something else manages.
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdInstance
+metadata:
+  name: weebo5
+spec:
+  url: http://netbird-management.vpn.svc.cluster.local
+  tokenSecretRef: {namespace: vpn, name: netbird-operator-token, key: token}
+  secretStore:
+    backend: vault
+    vault:
+      address: https://vault.vault:8200
+      mount: mv
+      kubernetesAuthRole: netbird-operator
+      caSecretRef: {namespace: vpn, name: vault-tls, key: ca.crt}
+      # The paths Terraform wrote, kept as they are. The Vault policy
+      # (1.argo/terra/vault/terra-map/netbird-operator.tf) lists the same ones.
+      pathGrants:
+        - namespaces: [vpn]
+          paths:
+            - exit-node-base/vpn-exit-node
+            - exit-node-user/vpn-exit-node
+            - reserved/vpn-exit-node
+            - reserved-lab/vpn-exit-node
+        - namespaces: [s3]
+          paths: [risym/vpn]
+---
+# Entering a group is the privilege: only these namespaces may, and nobody puts a
+# setup key's peers in the two groups Authentik fills.
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdNamespacePolicy
+metadata:
+  name: weebo5
+spec:
+  rules:
+    - namespaces: [vpn]
+      allowedKinds: [NetbirdSetupKey, NetbirdPolicy, NetbirdRoute, NetbirdNameserverGroup]
+      allowedGroups: [exit-node-base, exit-node-user, home-assistant, lab, weebo_admin, weebo_user]
+      effect: Allow
+    - namespaces: [s3]
+      allowedKinds: [NetbirdSetupKey, NetbirdPolicy, NetbirdNetwork]
+      allowedGroups: [rift-ci, rift-s3, exit-node-base]
+      effect: Allow
+    - namespaces: ["*"]
+      allowedKinds: [NetbirdSetupKey]
+      allowedGroups: [weebo_admin, weebo_user]
+      effect: Deny
