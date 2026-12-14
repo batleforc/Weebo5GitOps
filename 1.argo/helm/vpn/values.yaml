@@ -15,3 +15,10 @@ exitNode:
   - name: exit-node-base
     enabled: true
     namespace: exit-node-base
+
+# weebo-netbird, replacing 1.argo/terra/vpn. Steps: 1.argo/netbird/README.md.
+netbirdOperator:
+  enabled: false
+  version: "0.3.0"
+  imagePullSecrets: []
+  config: false

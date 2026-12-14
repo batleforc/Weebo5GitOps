@@ -1,0 +1,24 @@
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdAccountSettings
+metadata:
+  name: weebo5
+spec:
+  networkRange: 100.64.0.0/16
+  dnsDomain: batleforc.int
+  groupsPropagation: true
+  jwtGroups:
+    enabled: true
+    claimName: groups
+    allowGroups: []
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdIdentityProvider
+metadata:
+  name: authentik
+spec:
+  displayName: Batleforc SSO
+  type: oidc
+  issuer: https://auth.batleforc.fr/application/o/vpn/
+  clientIdSecretRef: {namespace: vpn, name: vpn-auth, key: idpClientID}
+  clientSecretRef: {namespace: vpn, name: vpn-auth, key: clientSecret}
+  deletionPolicy: Orphan

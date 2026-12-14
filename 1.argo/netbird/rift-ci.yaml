@@ -1,0 +1,54 @@
+# Copied by hand into the GitHub secret NETBIRD_SETUP_KEY of rift-of-sym: a new
+# key means copying it again.
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdSetupKey
+metadata:
+  name: rift-ci
+  namespace: s3
+spec:
+  displayName: rift-ci setup key
+  type: Reusable
+  ephemeral: true
+  allowExtraDnsLabels: false
+  autoGroups: [{name: rift-ci}]
+  secretTargets:
+    - backend: vault
+      name: vpn
+      path: risym/vpn
+      key: NETBIRD_SETUP_KEY
+  deletionPolicy: Orphan
+---
+# The service name, not bucket.batleforc.fr: that host shares Traefik's IP and port
+# with every other vpn-only service, so allowing it would allow all of them.
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdNetwork
+metadata:
+  name: rift-s3
+  namespace: s3
+spec:
+  description: RustFS S3 API, for the Rift of Sym release workflow
+  resources:
+    - name: rustfs-svc
+      address: rustfs-svc.s3.svc.cluster.local
+      groups: [{name: rift-s3}]
+  routers:
+    - name: exit-node-base
+      peerGroups: [{name: exit-node-base}]
+      masquerade: true
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdPolicy
+metadata:
+  name: rift-ci
+  namespace: s3
+spec:
+  displayName: Rift CI to S3
+  rules:
+    - name: rift-ci-s3
+      bidirectional: false
+      protocol: Tcp
+      ports: ["9000"]
+      sources: [{name: rift-ci}]
+      destinations: [{name: rift-s3}]
+  deletionPolicy: Orphan

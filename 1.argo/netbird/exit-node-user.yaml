@@ -1,0 +1,116 @@
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdSetupKey
+metadata:
+  name: exit-node-user
+  namespace: vpn
+spec:
+  displayName: exit-node-user setup key
+  type: Reusable
+  ephemeral: true
+  allowExtraDnsLabels: true
+  autoGroups: [{name: exit-node-user}]
+  secretTargets:
+    - backend: vault
+      name: vpn
+      path: exit-node-user/vpn-exit-node
+      key: KUBERNETES_SETUP_KEY
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdRoute
+metadata:
+  name: exit-node-user-v4
+  namespace: vpn
+spec:
+  networkId: exit-node-user
+  keepRoute: true
+  network: "0.0.0.0/0"
+  description: Kubernetes Exit Node Route
+  groups: [{external: weebo_admin}]
+  peerGroups: [{name: exit-node-user}]
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdRoute
+metadata:
+  name: exit-node-user-v6
+  namespace: vpn
+spec:
+  networkId: exit-node-user
+  keepRoute: true
+  network: "::/0"
+  description: Kubernetes Exit Node Route v6
+  groups: [{external: weebo_admin}]
+  peerGroups: [{name: exit-node-user}]
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdRoute
+metadata:
+  name: node-v4
+  namespace: vpn
+spec:
+  networkId: exit-node-node
+  keepRoute: true
+  network: "94.23.38.81/32"
+  description: Kubernetes Exit Node Route
+  groups: [{external: weebo_admin}]
+  peerGroups: [{name: exit-node-base}]
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdRoute
+metadata:
+  name: node-v6
+  namespace: vpn
+spec:
+  networkId: exit-node-node
+  keepRoute: true
+  network: "2001:41d0:2:2751::1/128"
+  description: Kubernetes Exit Node Route v6
+  groups: [{external: weebo_admin}]
+  peerGroups: [{name: exit-node-base}]
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdRoute
+metadata:
+  name: lab-node-v4
+  namespace: vpn
+spec:
+  networkId: exit-node-lab-node
+  keepRoute: true
+  network: "37.187.255.5/32"
+  description: Kubernetes Exit Node Route
+  groups: [{external: weebo_admin}]
+  peerGroups: [{name: exit-node-base}]
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdRoute
+metadata:
+  name: lab-node-v6
+  namespace: vpn
+spec:
+  networkId: exit-node-lab-node
+  keepRoute: true
+  network: "2001:41d0:c:705::1/128"
+  description: Kubernetes Exit Node Route v6
+  groups: [{external: weebo_admin}]
+  peerGroups: [{name: exit-node-base}]
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdPolicy
+metadata:
+  name: exit-node-user
+  namespace: vpn
+spec:
+  displayName: Exit Node User
+  rules:
+    - name: exit-node-user
+      bidirectional: false
+      protocol: All
+      sources: [{external: weebo_user}, {name: exit-node-base}]
+      destinations: [{name: exit-node-user}]
+  deletionPolicy: Orphan

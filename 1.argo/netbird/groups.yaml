@@ -1,0 +1,41 @@
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdGroup
+metadata:
+  name: exit-node-base
+spec:
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdGroup
+metadata:
+  name: exit-node-user
+spec:
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdGroup
+metadata:
+  name: home-assistant
+spec:
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdGroup
+metadata:
+  name: lab
+spec:
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdGroup
+metadata:
+  name: rift-ci
+spec:
+  deletionPolicy: Orphan
+---
+apiVersion: netbird.weebo.io/v1alpha1
+kind: NetbirdGroup
+metadata:
+  name: rift-s3
+spec:
+  deletionPolicy: Orphan
